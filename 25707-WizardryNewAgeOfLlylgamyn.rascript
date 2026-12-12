@@ -1150,20 +1150,6 @@ function w4_isItemOfDesiredStateForGivenAddressRange(itemId, startingAddress, ad
     return any_of(conditions, p => p)
 }
 
-// TODO - Cleanup if not using the delta check for Good Hope Cape
-function w4_wasItemPreviouslyOfDesiredStateForGivenAddressRange(itemId, startingAddress, addressRangeSize, stateBitmask)
-{
-    conditions = []
-
-    for itemPosition in range(0, addressRangeSize - 1)
-    {
-        array_push(conditions,
-            prev(byte(W4_BASE_INVENTORY_ADDRESS + 2 * itemPosition)) == itemId &&
-                prev(byte(W4_BASE_INVENTORY_ADDRESS + 2 * itemPosition + 1)) & W4_ACTIVATED_ITEM_BITMASK != 0)
-    }
-    return any_of(conditions, p => p)
-}
-
 function w4_isItemActivatedInWerdnaInventory(isClassic, itemId)
 {
     if (isClassic)
@@ -1173,26 +1159,10 @@ function w4_isItemActivatedInWerdnaInventory(isClassic, itemId)
     return w4_isItemOfDesiredStateForGivenAddressRange(itemId, W4_BASE_INVENTORY_ADDRESS, 10, W4_ACTIVATED_ITEM_BITMASK)
 }
 
-// TODO - Cleanup if not using the delta check for Good Hope Cape
-function w4_wasItemPreviouslyActivatedInWerdnaInventory(isClassic, itemId)
-{
-    if (isClassic)
-    {
-        return w4_wasItemPreviouslyOfDesiredStateForGivenAddressRange(itemId, W4_BASE_INVENTORY_ADDRESS, 8, W4_ACTIVATED_ITEM_BITMASK)
-    }
-    return w4_wasItemPreviouslyOfDesiredStateForGivenAddressRange(itemId, W4_BASE_INVENTORY_ADDRESS, 10, W4_ACTIVATED_ITEM_BITMASK)
-}
-
 // Items can only be activated while in the Black Box in Arrange Version, not in Classic Version, so we don't need a Classic variant of these functions
 function w4_isItemActivatedInBlackBox(itemId)
 {
     return w4_isItemOfDesiredStateForGivenAddressRange(itemId, W4_BASE_BLACK_BOX_CONTENTS_ADDRESS, 120, W4_ACTIVATED_ITEM_BITMASK)
-}
-
-// TODO - Cleanup if not using the delta check for Good Hope Cape
-function w4_wasItemPreviouslyActivatedInBlackBox(itemId)
-{
-    return w4_wasItemPreviouslyOfDesiredStateForGivenAddressRange(itemId, W4_BASE_BLACK_BOX_CONTENTS_ADDRESS, 120, W4_ACTIVATED_ITEM_BITMASK)
 }
 
 
@@ -2555,9 +2525,6 @@ achievement(
     description = "[W4 Arrange] Activate the power of the Good Hope Cape to reduce all damage dealt to Werdna",
     trigger = gameModeIdentifier() == GAME_MODE_W4A &&
             w4_saveProtection_arrange() &&
-            // TODO - Remove delta check
-            // !w4_wasItemPreviouslyActivatedInWerdnaInventory(false, W4_ITEM_IDS["GOOD_HOPE_CAPE"]) &&
-            // !w4_wasItemPreviouslyActivatedInBlackBox(W4_ITEM_IDS["GOOD_HOPE_CAPE"]) &&
             (w4_isItemActivatedInWerdnaInventory(false, W4_ITEM_IDS["GOOD_HOPE_CAPE"]) || w4_isItemActivatedInBlackBox(W4_ITEM_IDS["GOOD_HOPE_CAPE"]))
 )
 
